@@ -1,0 +1,34 @@
+# Training repositories for the course-scale subset: every complete GREPO repository
+# of at most ~3 GB that is not one of GREPO's 9 held-out test repositories.
+# 31 repositories, about 55 GB in total, or ~7 GB without content_emb (ModelScope index, 2026-11-01). Per-repo sizes below exclude node tables.
+scrapy-splash                    # 0.11 GB
+segmentation_models.pytorch      # 0.26 GB
+twine                            # 0.47 GB
+llama_deploy                     # 0.57 GB
+feature_engine                   # 0.61 GB
+icloud_photos_downloader         # 0.63 GB
+jupyter-ai                       # 0.64 GB
+openai-agents-python             # 0.66 GB
+ntc-templates                    # 0.72 GB
+csvkit                           # 0.84 GB
+instructlab                      # 1.26 GB
+dynaconf                         # 1.36 GB
+crawlee-python                   # 1.47 GB
+tox                              # 1.50 GB
+mesa                             # 1.56 GB
+tablib                           # 1.57 GB
+transitions                      # 1.64 GB
+smolagents                       # 2.03 GB
+torchtune                        # 2.14 GB
+Radicale                         # 2.19 GB
+shapely                          # 2.30 GB
+ansible-lint                     # 2.32 GB
+arviz                            # 2.50 GB
+pvlib-python                     # 2.62 GB
+attrs                            # 2.69 GB
+faststream                       # 2.72 GB
+babel                            # 2.73 GB
+PyPSA                            # 2.92 GB
+aiogram                          # 3.06 GB
+wemake-python-styleguide         # 3.06 GB
+filesystem_spec                  # 3.07 GB

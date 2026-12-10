@@ -1,0 +1,4 @@
+# Tiny, complete repositories for local development (about 0.8 GB together).
+scrapy-splash
+segmentation_models.pytorch
+twine

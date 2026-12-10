@@ -1,0 +1,11 @@
+# GREPO's held-out test repositories (GNN_Joint_Train/eval_repos_9.txt in the GREPO code).
+# Several are very large (ipython ~72 GB, astropy ~55 GB, scipy ~50 GB in total download size).
+astropy
+dvc
+ipython
+pylint
+scipy
+sphinx
+streamlink
+xarray
+geopandas

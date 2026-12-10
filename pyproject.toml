@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "follow-the-clues"
+version = "0.1.0"
+description = "Relational GNNs for repository-level issue localization on GREPO (Stanford CS224W project)"
+requires-python = ">=3.10"
+# torch is installed separately so each machine can pick its CUDA build (see scripts/setup_env.sh).
+dependencies = [
+    "torch_geometric>=2.5",
+    "safetensors",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "datasets",
+    "requests",
+    "tqdm",
+    "pyyaml",
+    "rank_bm25",
+]
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

@@ -1,0 +1,5 @@
+# The two smallest of GREPO's held-out test repositories, used as never-seen test repos.
+# Add dvc and pylint (~16 GB each) once cluster storage allows.
+# 2 repositories, about 11 GB in total, or ~1.3 GB without content_emb (ModelScope index, 2026-11-01). Per-repo sizes below exclude node tables.
+geopandas                        # 4.63 GB
+streamlink                       # 5.35 GB

@@ -1,0 +1,17 @@
+# Milestone training set: the 3 dev repositories plus the 12 smallest course-scale
+# training repositories (about 13 GB with content embeddings). Within-repo 80/20 split.
+scrapy-splash
+segmentation_models.pytorch
+twine
+llama_deploy
+feature_engine
+icloud_photos_downloader
+jupyter-ai
+openai-agents-python
+ntc-templates
+csvkit
+instructlab
+dynaconf
+crawlee-python
+tox
+mesa
