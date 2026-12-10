@@ -862,45 +862,60 @@ def issues_by_graph_gain(set_name: str) -> list[int]:
 ORDER = {set_name: issues_by_graph_gain(set_name) for set_name in EVAL_SETS}
 
 
-def draw_neighbourhood(data: Data, scores: torch.Tensor, top_k: int = 10) -> None:
-    """Draw the top-k predictions, the changed functions, and the classes and files that contain them."""
-    import networkx as nx
-
+def draw_neighbourhood(data: Data, scores: torch.Tensor, top_k: int = 10, max_files: int = 5,
+                       max_rows: int = 8) -> None:
+    """The model's top k and the changed functions, grouped under the file that contains them, with their ranks."""
     top = ranking(scores, data)[:top_k].tolist()
-    gold = data.y.nonzero().view(-1).tolist()[:25]
+    gold = data.y.nonzero().view(-1).tolist()
+    rank = rank_of(scores, data)
     src, dst = data.edge_index
     contains = data.edge_type == 0
     parent = torch.full((data.num_nodes,), -1, dtype=torch.long)
     parent[dst[contains]] = src[contains]
     node_type, clue = data.node_type, data.clue
 
-    graph = nx.Graph()
+    def file_of(node: int) -> int:
+        while int(parent[node]) >= 0 and node_type[int(parent[node])] >= 2:
+            node = int(parent[node])
+        return node
+
+    groups = collections.defaultdict(list)
     for node in set(top) | set(gold):
-        while node >= 0 and node_type[node] >= 2:      # walk up to the file
-            up = int(parent[node])
-            if up >= 0 and node_type[up] >= 2:
-                graph.add_edge(up, node)
-            else:
-                graph.add_node(node)
-            node = up
-    colors, sizes, borders = [], [], []
-    for node in graph:
-        changed, predicted = node in gold, node in top
-        colors.append("#55A868" if changed and predicted else "#C44E52" if changed else "#4C72B0" if predicted else "#D0D0D0")
-        sizes.append(140 if node_type[node] >= 3 else 380)
-        borders.append("#FF8C00" if clue[node] else "white")
-    pos = nx.spring_layout(graph, seed=0, k=0.9 / max(1, graph.number_of_nodes()) ** 0.5)
-    plt.figure(figsize=(9, 5.5))
-    nx.draw_networkx_edges(graph, pos, edge_color="#B0B0B0")
-    nx.draw_networkx_nodes(graph, pos, node_color=colors, node_size=sizes, edgecolors=borders, linewidths=2)
-    nx.draw_networkx_labels(graph, pos, {n: node_label(data, n, short=True)[-28:] for n in graph}, font_size=6)
-    legend = [("#55A868", "changed, and in the top 10"), ("#C44E52", "changed, missed"),
-              ("#4C72B0", "in the top 10, not changed"), ("#D0D0D0", "file or class that contains them")]
-    handles = [plt.Line2D([], [], marker="o", ls="", color=c, label=l) for c, l in legend]
-    handles.append(plt.Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor="#FF8C00",
-                              markeredgewidth=2, label="orange ring: clue node"))
-    plt.legend(handles=handles, fontsize=7, loc="upper left", frameon=False)
-    plt.axis("off")
+        groups[file_of(node)].append(node)
+    for nodes in groups.values():
+        nodes.sort(key=lambda n: int(rank[n]) or 10**9)
+    files = sorted(groups, key=lambda f: int(rank[groups[f][0]]) or 10**9)[:max_files]
+    rows = min(max_rows, max(len(groups[f]) for f in files))
+
+    color = {"hit": "#55A868", "missed": "#C44E52", "wrong": "#4C72B0"}
+    fig, ax = plt.subplots(figsize=(3.3 * len(files), 0.42 * rows + 1.6))
+    for col, f in enumerate(files):
+        x = col * 3.3
+        ax.text(x, 0, node_label(data, f, short=True), fontsize=9, fontweight="bold", va="center",
+                bbox=dict(boxstyle="round,pad=0.35", fc="#EEEEEE",
+                          ec="#FF8C00" if clue[f] else "#BBBBBB", lw=2 if clue[f] else 1))
+        shown = groups[f][:rows]
+        ax.plot([x + 0.15, x + 0.15], [-0.45, -len(shown)], color="#CCCCCC", lw=1, zorder=0)
+        prefix = node_label(data, f, short=True) + "."
+        for row, node in enumerate(shown, start=1):
+            kind = "hit" if node in gold and node in top else "missed" if node in gold else "wrong"
+            ax.scatter([x + 0.15], [-row], s=70, color=color[kind], zorder=2,
+                       edgecolors="#FF8C00" if clue[node] else "white", linewidths=2)
+            name = node_label(data, node, short=True).removeprefix(prefix)
+            name = name if len(name) <= 30 else "…" + name[-29:]
+            ax.text(x + 0.4, -row, f"#{int(rank[node])}  {name}", fontsize=8, va="center")
+        if len(groups[f]) > rows:
+            ax.text(x + 0.4, -rows - 0.7, f"+ {len(groups[f]) - rows} more", fontsize=7, color="gray")
+    handles = [plt.Line2D([], [], marker="o", ls="", color=color["hit"], label="changed, in the top 10"),
+               plt.Line2D([], [], marker="o", ls="", color=color["missed"], label="changed, missed"),
+               plt.Line2D([], [], marker="o", ls="", color=color["wrong"], label="in the top 10, not changed"),
+               plt.Line2D([], [], marker="o", ls="", markerfacecolor="white", markeredgecolor="#FF8C00",
+                          markeredgewidth=2, label="orange ring: clue node")]
+    ax.legend(handles=handles, fontsize=8, loc="upper center", bbox_to_anchor=(0.5, 0), ncol=4, frameon=False)
+    ax.set_xlim(-0.2, 3.3 * len(files))
+    ax.set_ylim(-rows - 1, 0.6)
+    ax.axis("off")
+    ax.set_title("Grouped by file; #k is the node's rank among all candidates", fontsize=9, loc="left")
     plt.tight_layout()
     plt.show()
 
